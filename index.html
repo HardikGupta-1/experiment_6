@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeonInk Blog</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060b18;--surface:#0d1424;--glass:rgba(255,255,255,.05);--border:rgba(255,255,255,.09);--t1:#f0f4ff;--t2:#8a9bc4;--t3:#3a4860;--cyan:#00e5ff;--purple:#b44fff;--blue:#4488ff;--pink:#ff4db3;--r:14px;--nav:68px}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:var(--nav)}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t1);overflow-x:hidden;transition:.3s}
+body.light{--bg:#f0f4ff;--surface:#fff;--glass:rgba(255,255,255,.7);--border:rgba(0,0,50,.09);--t1:#0d1424;--t2:#4a5880;--t3:#9aabcc}
+a{text-decoration:none;color:inherit}ul{list-style:none}button{cursor:pointer;border:none;background:none;font-family:inherit}img{max-width:100%}
+.c{max-width:1200px;margin:0 auto;padding:0 22px}.sp{padding:90px 0}
+h1,h2,h3{font-family:'Syne',sans-serif}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:var(--r);font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;transition:.25s;white-space:nowrap}
+.primary{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#060b18;box-shadow:0 4px 20px rgba(0,229,255,.3)}
+.primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,229,255,.45)}
+.ghost{background:var(--glass);border:1px solid var(--border);color:var(--t1)}
+.ghost:hover{background:rgba(255,255,255,.08);transform:translateY(-2px)}
+/* Glass card */
+.card{background:var(--glass);border:1px solid var(--border);border-radius:18px;backdrop-filter:blur(14px)}
+/* Navbar */
+nav{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:900;transition:.3s}
+nav.s{background:rgba(6,11,24,.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+body.light nav.s{background:rgba(240,244,255,.9)}
+.nw{display:flex;align-items:center;justify-content:space-between;height:var(--nav);max-width:1200px;margin:0 auto;padding:0 22px}
+.logo{font-family:'Syne',sans-serif;font-size:1.35rem;font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.nl{display:flex;gap:32px}.nl a{font-size:.88rem;color:var(--t2);transition:.2s;position:relative}
+.nl a::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--cyan),var(--purple));transform:scaleX(0);transition:.2s}
+.nl a:hover,.nl a.act{color:var(--t1)}.nl a:hover::after,.nl a.act::after{transform:scaleX(1)}
+.na{display:flex;gap:10px;align-items:center}
+.tbtn{width:38px;height:38px;border-radius:50%;background:var(--glass);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.95rem;transition:.2s}
+.tbtn:hover{transform:scale(1.1)}
+.hbg{display:none;flex-direction:column;gap:5px;width:38px;height:38px;align-items:center;justify-content:center}
+.hbg span{display:block;width:20px;height:2px;background:var(--t1);border-radius:2px;transition:.25s}
+.hbg.o span:nth-child(1){transform:translateY(7px) rotate(45deg)}.hbg.o span:nth-child(2){opacity:0}.hbg.o span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+@media(max-width:820px){.hbg{display:flex}.nl{position:fixed;top:var(--nav);left:0;right:0;background:rgba(6,11,24,.97);backdrop-filter:blur(28px);flex-direction:column;gap:0;padding:16px 0;border-bottom:1px solid var(--border);transform:translateY(-110%);opacity:0;transition:.35s;pointer-events:none}body.light .nl{background:rgba(240,244,255,.97)}.nl.o{transform:translateY(0);opacity:1;pointer-events:all}.nl a{padding:12px 28px;font-size:.95rem}}
+/* Preloader */
+#pre{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:.5s}
+#pre.done{opacity:0;visibility:hidden}.pl{text-align:center}
+.plogo{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:20px;animation:pulse 1s alternate infinite}
+@keyframes pulse{from{opacity:.5}to{opacity:1}}
+.pbar{width:180px;height:3px;background:var(--glass);border-radius:99px;overflow:hidden}.pfill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));animation:load 1.8s ease forwards}
+@keyframes load{from{width:0}to{width:100%}}
+/* Progress bar */
+#prog{position:fixed;top:0;left:0;right:0;height:3px;z-index:9998;background:linear-gradient(90deg,var(--cyan),var(--purple));transform-origin:left;transform:scaleX(0);transition:transform .1s}
+/* Hero */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:calc(var(--nav)+40px) 22px 80px;text-align:center}
+.orbs{position:absolute;inset:0;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.22;animation:fl 9s ease-in-out infinite alternate}
+.o1{width:550px;height:550px;background:radial-gradient(var(--cyan),transparent 70%);top:-160px;right:-80px}
+.o2{width:380px;height:380px;background:radial-gradient(var(--purple),transparent 70%);bottom:-80px;left:-60px;animation-delay:-4s}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:50px 50px}
+@keyframes fl{from{transform:translate(0,0)}to{transform:translate(25px,-25px) scale(1.07)}}
+.hc{position:relative;z-index:1;max-width:800px}
+.badge{display:inline-block;padding:7px 18px;border-radius:99px;background:var(--glass);border:1px solid var(--border);font-size:.78rem;color:var(--cyan);letter-spacing:.05em;margin-bottom:28px;backdrop-filter:blur(10px)}
+h1.ht{font-size:clamp(2.4rem,7vw,5rem);font-weight:800;margin-bottom:22px;background:linear-gradient(160deg,#fff 40%,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.tw{display:inline-flex;align-items:baseline;gap:2px;background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.cur{-webkit-text-fill-color:var(--cyan);animation:bc .8s alternate infinite}@keyframes bc{from{opacity:1}to{opacity:0}}
+.hsub{font-size:clamp(.95rem,2vw,1.1rem);color:var(--t2);margin-bottom:36px;line-height:1.8}
+.hbtns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:48px}
+.stats{display:inline-flex;align-items:center;gap:28px;background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:18px 36px;backdrop-filter:blur(10px)}
+.st{text-align:center}.sn{font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block}
+.sl{font-size:.72rem;color:var(--t3);text-transform:uppercase;letter-spacing:.08em}
+.sdiv{width:1px;height:36px;background:var(--border)}
+/* Fade animations */
+.fu{opacity:0;transform:translateY(28px);transition:opacity .6s,transform .6s}.fu.v{opacity:1;transform:none}
+/* Section headers */
+.sh{margin-bottom:48px}.stag{font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);display:block;margin-bottom:10px}
+h2.st{font-size:clamp(1.7rem,4vw,2.6rem)}
+/* Featured */
+.fg{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:22px}
+@media(max-width:860px){.fg{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.fg{grid-template-columns:1fr}}
+.fc{background:var(--glass);border:1px solid var(--border);border-radius:18px;overflow:hidden;cursor:pointer;transition:.3s;position:relative}
+.fc:hover{transform:translateY(-6px);border-color:rgba(0,229,255,.3);box-shadow:0 0 28px rgba(0,229,255,.12),0 12px 40px rgba(0,0,0,.4)}
+.fc.lg{grid-row:span 2}.fi{width:100%;min-height:180px;display:flex;align-items:center;justify-content:center;font-size:3rem;background:var(--surface);transition:.5s}
+.fc.lg .fi{min-height:280px}.fc:hover .fi{transform:scale(1.05)}
+.fb{padding:18px 22px}.fcat{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px}
+.ft{font-family:'Syne',sans-serif;font-weight:700;font-size:clamp(.95rem,1.5vw,1.15rem);line-height:1.3;margin-bottom:7px}
+.fc.lg .ft{font-size:clamp(1.1rem,2vw,1.5rem)}.fm{font-size:.76rem;color:var(--t3)}
+.flabel{position:absolute;top:14px;left:14px;background:linear-gradient(135deg,var(--cyan),var(--purple));color:#060b18;font-size:.66rem;font-weight:700;padding:3px 11px;border-radius:99px;text-transform:uppercase;letter-spacing:.08em}
+/* Filter */
+.fb2{background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:22px 26px;backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:16px}
+.sw{position:relative;display:flex;align-items:center}
+.si{font-size:1.1rem;color:var(--t3);position:absolute;left:14px;pointer-events:none}
+#si{width:100%;padding:12px 44px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);color:var(--t1);font-size:.92rem;outline:none;transition:.2s}
+#si:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,.1)}
+.sc{position:absolute;right:12px;color:var(--t3);font-size:.82rem;padding:4px 6px;transition:.2s}.sc:hover{color:var(--t1)}
+.pills{display:flex;flex-wrap:wrap;gap:9px}
+.pill{padding:7px 18px;border-radius:99px;font-size:.8rem;font-weight:500;background:var(--surface);border:1px solid var(--border);color:var(--t2);transition:.2s;cursor:pointer}
+.pill:hover{border-color:var(--cyan);color:var(--cyan)}
+.pill.act{background:linear-gradient(135deg,var(--cyan),var(--blue));border-color:transparent;color:#060b18;font-weight:700}
+/* Blog grid */
+.bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px;margin-bottom:44px}
+@media(max-width:640px){.bg{grid-template-columns:1fr}}
+.bc{background:var(--glass);border:1px solid var(--border);border-radius:18px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;backdrop-filter:blur(12px);transition:.3s;animation:ci .45s ease both}
+@keyframes ci{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.bc:hover{transform:translateY(-7px) scale(1.01);border-color:rgba(0,229,255,.25);box-shadow:0 0 26px rgba(0,229,255,.1),0 12px 40px rgba(0,0,0,.4)}
+/* Skeleton */
+.sk{height:360px;border-radius:18px;background:linear-gradient(90deg,var(--surface) 25%,var(--glass) 50%,var(--surface) 75%);background-size:200% 100%;animation:sh 1.4s infinite}
+@keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
+.ciw{position:relative;overflow:hidden}
+.ci{width:100%;height:190px;display:flex;align-items:center;justify-content:center;font-size:2.8rem;background:var(--surface);transition:.5s}
+.bc:hover .ci{transform:scale(1.07)}
+.ccat{position:absolute;top:12px;left:12px;padding:3px 12px;border-radius:99px;font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;backdrop-filter:blur(10px)}
+.cac{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.cab{width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.5);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;font-size:.82rem;color:var(--t2);border:1px solid var(--border);transition:.2s}
+.cab:hover{color:var(--pink);transform:scale(1.15)}.cab.lk{color:var(--pink)}.cab.bk{color:var(--cyan)}
+@keyframes lp{0%,100%{transform:scale(1)}50%{transform:scale(1.45)}}
+.cbo{padding:20px 22px;flex:1;display:flex;flex-direction:column}
+.ct{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:9px;line-height:1.35}
+.ce{font-size:.86rem;color:var(--t2);line-height:1.7;flex:1;margin-bottom:16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cf{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.cm{font-size:.74rem;color:var(--t3)}.cr{font-size:.8rem;font-weight:600;color:var(--cyan);display:flex;align-items:center;gap:4px;transition:.2s}
+.bc:hover .cr{gap:8px}
+.nr{text-align:center;padding:70px 20px;color:var(--t2)}.nr div{font-size:2.8rem;margin-bottom:14px}
+.lmw{text-align:center}
+/* Modal */
+.modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:36px 18px;pointer-events:none;opacity:0;transition:.3s}
+.modal.o{pointer-events:all;opacity:1}
+.mbk{position:fixed;inset:0;background:rgba(6,11,24,.88);backdrop-filter:blur(8px);cursor:pointer}
+.mc{position:relative;z-index:1;width:100%;max-width:760px;background:var(--surface);border:1px solid var(--border);border-radius:24px;overflow:hidden;transform:translateY(28px);transition:.3s;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal.o .mc{transform:none}
+.mx{position:absolute;top:18px;right:18px;z-index:10;width:38px;height:38px;border-radius:50%;background:var(--glass);border:1px solid var(--border);color:var(--t2);display:flex;align-items:center;justify-content:center;transition:.25s}
+.mx:hover{color:var(--t1);transform:rotate(90deg);background:rgba(255,255,255,.08)}
+.mhi{width:100%;height:280px;display:flex;align-items:center;justify-content:center;font-size:5rem;background:var(--surface)}
+.mbi{padding:36px 40px 44px}
+@media(max-width:560px){.mbi{padding:24px 22px 32px}}
+.mcat{display:inline-block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:3px 12px;border-radius:99px;margin-bottom:14px}
+.mt{font-size:clamp(1.5rem,4vw,2.1rem);font-weight:800;margin-bottom:14px;line-height:1.2}
+.mmb{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:.8rem;color:var(--t3);padding:14px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:28px}
+.mac{display:flex;align-items:center;gap:7px}
+.mad{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));display:flex;align-items:center;justify-content:center;font-size:.66rem;font-weight:700;color:#060b18}
+.mcb{font-size:.97rem;line-height:1.85;color:var(--t2)}
+.mcb h3{color:var(--t1);margin:26px 0 10px;font-size:1.2rem}.mcb p{margin-bottom:18px}.mcb strong{color:var(--t1)}
+.mcb code{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-size:.86em;color:var(--cyan)}
+.mas{display:flex;gap:10px;padding-top:28px;border-top:1px solid var(--border);flex-wrap:wrap}
+.sb{padding:9px 18px;border-radius:var(--r);background:var(--glass);border:1px solid var(--border);font-size:.82rem;color:var(--t2);display:flex;align-items:center;gap:7px;transition:.2s;cursor:pointer}
+.sb:hover{background:rgba(255,255,255,.08);color:var(--t1);transform:translateY(-2px)}
+/* About */
+.ag{display:grid;grid-template-columns:1fr 1.6fr;gap:72px;align-items:center}
+@media(max-width:750px){.ag{grid-template-columns:1fr;gap:40px}}
+.av{display:flex;justify-content:center;align-items:center;min-height:220px;position:relative}
+.ar{position:absolute;width:210px;height:210px;border-radius:50%;border:2px solid transparent;background:linear-gradient(135deg,var(--cyan),var(--purple)) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:destination-out;mask-composite:exclude;animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai{width:170px;height:170px;border-radius:50%;background:linear-gradient(135deg,var(--surface),var(--bg));display:flex;align-items:center;justify-content:center;font-size:4.5rem;border:4px solid var(--surface);box-shadow:0 18px 50px rgba(0,0,0,.4),0 0 24px rgba(0,229,255,.12);position:relative}
+.ast{position:absolute;bottom:-8px;background:var(--surface);border:1px solid rgba(0,229,255,.4);border-radius:99px;padding:3px 12px;font-size:.7rem;color:var(--cyan);font-weight:600;white-space:nowrap}
+.ad{font-size:.98rem;color:var(--t2);margin-bottom:24px;line-height:1.8}
+.skg{display:flex;flex-wrap:wrap;gap:9px}
+.sk2{padding:7px 16px;border-radius:var(--r);background:var(--glass);border:1px solid var(--border);font-size:.82rem;transition:.2s}
+.sk2:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-2px)}
+/* Contact */
+.cg{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:start}
+@media(max-width:750px){.cg{grid-template-columns:1fr}}
+.cf2{padding:32px 36px}
+@media(max-width:560px){.cf2{padding:24px 22px}}
+.fg2{margin-bottom:20px}.fg2 label{display:block;font-size:.83rem;font-weight:500;color:var(--t2);margin-bottom:7px}
+.fg2 input,.fg2 textarea{width:100%;padding:12px 15px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);color:var(--t1);font-size:.92rem;outline:none;transition:.2s;resize:vertical}
+.fg2 input:focus,.fg2 textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,.1)}
+.fg2 input.err,.fg2 textarea.err{border-color:var(--pink)}
+.ferr{display:block;font-size:.76rem;color:var(--pink);margin-top:4px;min-height:17px}
+.fsuc{margin-top:14px;padding:12px 18px;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.25);border-radius:var(--r);color:var(--cyan);font-size:.88rem;text-align:center}
+.ci2{padding:28px}
+.cit{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px}
+.cion{width:42px;height:42px;border-radius:var(--r);background:var(--glass);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.cit div{font-size:.84rem;color:var(--t2);line-height:1.7}.cit strong{font-family:'Syne',sans-serif;font-size:.88rem;color:var(--t1)}
+/* Footer */
+footer{border-top:1px solid var(--border);padding:64px 0 28px;background:var(--surface)}
+.fg3{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.4fr;gap:44px;margin-bottom:48px}
+@media(max-width:860px){.fg3{grid-template-columns:1fr 1fr}}@media(max-width:480px){.fg3{grid-template-columns:1fr;gap:28px}}
+.fb3 p{color:var(--t3);font-size:.87rem;margin:10px 0 20px}
+.sl2{display:flex;gap:9px}
+.sb2{width:38px;height:38px;border-radius:9px;background:var(--glass);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;color:var(--t2);transition:.2s}
+.sb2:hover{color:var(--cyan);transform:translateY(-3px);box-shadow:0 6px 18px rgba(0,229,255,.15)}
+.fl h4{font-family:'Syne',sans-serif;font-size:.88rem;margin-bottom:14px}.fl li{margin-bottom:8px}.fl a{font-size:.85rem;color:var(--t3);transition:.2s}.fl a:hover{color:var(--cyan)}
+.fn h4{font-family:'Syne',sans-serif;font-size:.88rem;margin-bottom:7px}.fn p{font-size:.83rem;color:var(--t3);margin-bottom:14px}
+.nf{display:flex;gap:7px}.nf input{flex:1;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);color:var(--t1);font-size:.86rem;outline:none;transition:.2s}
+.nf input:focus{border-color:var(--cyan)}.nf .btn{padding:10px 18px}
+.nm{display:block;font-size:.76rem;color:var(--cyan);margin-top:7px;min-height:16px}
+.fbt{padding-top:28px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.fbt p{font-size:.8rem;color:var(--t3)}
+/* Scroll top */
+#st{position:fixed;bottom:24px;right:24px;z-index:800;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#060b18;font-size:1rem;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 22px rgba(0,229,255,.28);opacity:0;pointer-events:none;transition:.3s;transform:translateY(14px)}
+#st.v{opacity:1;pointer-events:all;transform:none}#st:hover{transform:translateY(-3px)}
+/* Category color helpers */
+.ai{background:rgba(0,229,255,.15);color:var(--cyan)}.tech{background:rgba(68,136,255,.15);color:var(--blue)}
+.seo{background:rgba(180,79,255,.15);color:var(--purple)}.life{background:rgba(255,77,179,.15);color:var(--pink)}.des{background:rgba(255,200,80,.15);color:#ffc850}
+</style>
+</head>
+<body class="dark">
+<div id="pre"><div class="pl"><div class="plogo">NeonInk</div><div class="pbar"><div class="pfill"></div></div></div></div>
+<div id="prog"></div>
+
+<nav id="nav">
+  <div class="nw">
+    <a href="#home" class="logo"><span class="dot"></span>NeonInk</a>
+    <ul class="nl" id="nl">
+      <li><a href="#home" class="act">Home</a></li>
+      <li><a href="#blogs">Blogs</a></li>
+      <li><a href="#categories">Categories</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="na">
+      <button class="tbtn" id="tb">☀️</button>
+      <button class="hbg" id="hb" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<main>
+<!-- HERO -->
+<section id="home" class="hero">
+  <div class="orbs"><div class="orb o1"></div><div class="orb o2"></div></div>
+  <div class="grid-bg"></div>
+  <div class="hc">
+    <div class="badge fu">✦ Welcome to NeonInk</div>
+    <h1 class="ht fu">Ideas that<br><span class="tw"><span id="tt"></span><span class="cur">|</span></span></h1>
+    <p class="hsub fu">Exploring AI, tech, and modern living —<br>one beautifully crafted story at a time.</p>
+    <div class="hbtns fu"><a href="#blogs" class="btn primary">Read Blogs →</a><a href="#about" class="btn ghost">Meet the Author</a></div>
+    <div class="stats fu">
+      <div class="st"><span class="sn" data-t="120">0</span><span class="sl">Articles</span></div>
+      <div class="sdiv"></div>
+      <div class="st"><span class="sn" data-t="48">0</span><span class="sl">K Readers</span></div>
+      <div class="sdiv"></div>
+      <div class="st"><span class="sn" data-t="5">0</span><span class="sl">Categories</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED -->
+<section class="sp" style="padding-bottom:60px">
+  <div class="c">
+    <div class="sh fu"><span class="stag">✦ Editor's Pick</span><h2 class="st">Featured Stories</h2></div>
+    <div class="fg" id="fg"></div>
+  </div>
+</section>
+
+<!-- FILTER -->
+<section id="categories" style="padding-bottom:60px">
+  <div class="c">
+    <div class="fb2 fu">
+      <div class="sw"><span class="si">⌕</span><input type="search" id="si" placeholder="Search articles…"><button class="sc" id="sc">✕</button></div>
+      <div class="pills" id="pills"></div>
+    </div>
+  </div>
+</section>
+
+<!-- BLOGS -->
+<section id="blogs" class="sp" style="padding-top:30px">
+  <div class="c">
+    <div class="sh fu"><span class="stag">✦ Latest</span><h2 class="st">All Articles</h2></div>
+    <div class="bg" id="bg">
+      <div class="sk"></div><div class="sk"></div><div class="sk"></div>
+      <div class="sk"></div><div class="sk"></div><div class="sk"></div>
+    </div>
+    <div class="nr" id="nr" style="display:none"><div>🔍</div><p>No articles found.</p></div>
+    <div class="lmw"><button class="btn ghost" id="lm">Load More</button></div>
+  </div>
+</section>
+
+<!-- MODAL -->
+<div id="modal" class="modal" role="dialog" aria-modal="true">
+  <div class="mbk" id="mbk"></div>
+  <article class="mc" id="mc"><button class="mx" id="mx">✕</button><div id="mb"></div></article>
+</div>
+
+<!-- ABOUT -->
+<section id="about" class="sp">
+  <div class="c">
+    <div class="ag">
+      <div class="av fu"><div class="ar"></div><div class="ai">👨‍💻<span class="ast">✦ Available</span></div></div>
+      <div class="fu">
+        <span class="stag">✦ About</span><h2 class="st" style="margin-bottom:16px">Hey, I'm Alex Nova</h2>
+        <p class="ad">Writer, technologist, and chronic curiosity-haver. NeonInk is my corner of the internet where I dissect ideas and translate the complex into the beautiful.</p>
+        <div class="skg">
+          <span class="sk2">🤖 AI & ML</span><span class="sk2">💻 Web Dev</span><span class="sk2">📈 SEO</span>
+          <span class="sk2">✍️ Writing</span><span class="sk2">🎨 Design</span><span class="sk2">🔬 Research</span>
+        </div>
+        <a href="#contact" class="btn primary" style="margin-top:28px">Say Hello →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="sp">
+  <div class="c">
+    <div class="sh fu"><span class="stag">✦ Get in Touch</span><h2 class="st">Let's Connect</h2></div>
+    <div class="cg">
+      <form class="card cf2 fu" id="cform" novalidate>
+        <div class="fg2"><label>Name</label><input type="text" id="cn" placeholder="Your name" required><span class="ferr" id="ne"></span></div>
+        <div class="fg2"><label>Email</label><input type="email" id="ce" placeholder="your@email.com" required><span class="ferr" id="ee"></span></div>
+        <div class="fg2"><label>Message</label><textarea id="cm" rows="5" placeholder="What's on your mind?" required></textarea><span class="ferr" id="me"></span></div>
+        <button type="submit" class="btn primary" style="width:100%;justify-content:center" id="fs"><span id="ft">Send Message</span></button>
+        <div class="fsuc" id="fsuc" style="display:none">✅ Message sent! I'll reply soon.</div>
+      </form>
+      <div class="card ci2 fu">
+        <div class="cit"><div class="cion">📧</div><div><strong>Email</strong><br>hello@neonink.dev</div></div>
+        <div class="cit"><div class="cion">🌍</div><div><strong>Location</strong><br>Remote — Worldwide</div></div>
+        <div class="cit"><div class="cion">⏱</div><div><strong>Response Time</strong><br>Within 24 hours</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="c">
+    <div class="fg3">
+      <div class="fb3"><div class="logo"><span class="dot"></span>NeonInk</div><p>Where ideas find their light.</p>
+        <div class="sl2"><a href="#" class="sb2">𝕏</a><a href="#" class="sb2">⌥</a><a href="#" class="sb2">in</a><a href="#" class="sb2">◉</a></div></div>
+      <div class="fl"><h4>Explore</h4><ul><li><a href="#home">Home</a></li><li><a href="#blogs">Articles</a></li><li><a href="#categories">Categories</a></li><li><a href="#about">About</a></li></ul></div>
+      <div class="fl"><h4>Topics</h4><ul><li><a href="#">AI & ML</a></li><li><a href="#">Tech</a></li><li><a href="#">SEO</a></li><li><a href="#">Lifestyle</a></li></ul></div>
+      <div class="fn"><h4>Stay Updated</h4><p>Get articles in your inbox.</p>
+        <div class="nf"><input type="email" id="ne2" placeholder="your@email.com"><button class="btn primary" id="nb">→</button></div>
+        <span class="nm" id="nm"></span></div>
+    </div>
+    <div class="fbt"><p>© <span id="yr"></span> NeonInk — Crafted with ✦</p><p style="font-size:.73rem">No tracking. Just good reads.</p></div>
+  </div>
+</footer>
+<button id="st" aria-label="Back to top">↑</button>
+
+<script>
+const BLOGS=[
+  {id:1,title:'The Rise of Agentic AI: When Models Start Taking Action',ex:'We are moving beyond chatbots. The next wave of AI systems can browse the web, write code, and execute multi-step tasks autonomously.',cat:'AI',cc:'ai',e:'🤖',a:'Alex Nova',d:'Apr 15, 2025',r:'8 min',f:true,lg:true,c:`<h3>What Is Agentic AI?</h3><p>For most of its history, AI has been <strong>reactive</strong> — you ask, it responds. A new paradigm is emerging: agentic AI, where models don't just answer questions, they pursue goals. Equipped with tools like web search and code execution, they chain actions to accomplish tasks.</p><h3>The Building Blocks</h3><p>Three capabilities define an agent: <strong>planning</strong> (breaking tasks into steps), <strong>tool use</strong> (calling external APIs), and <strong>memory</strong> (retaining context). When these combine, the result is dramatically more capable than any single part.</p><h3>The Safety Challenge</h3><p>With greater autonomy comes greater risk. An agent that can take actions in the world can also make <em>mistakes</em> in the world. Prompt injection attacks are a growing concern. The field is working on sandboxing and minimal-footprint principles.</p>`},
+  {id:2,title:'Semantic SEO in the Age of AI Search',ex:"Google's AI Overviews changed the game. Optimize for intent, not keywords, to stay visible in the new landscape.",cat:'SEO',cc:'seo',e:'📈',a:'Alex Nova',d:'Apr 10, 2025',r:'6 min',f:true,c:`<h3>The Death of the Keyword</h3><p>Search used to be about stuffing the right words in the right places. That era is over. Google's AI understands <strong>semantic meaning</strong> — intent, context, and relationships between concepts. AI Overviews now appear for most informational queries.</p><h3>What Actually Works Now</h3><p><strong>Entity-based optimization</strong> means clearly establishing what concepts your content discusses. <strong>E-E-A-T</strong> — Experience, Expertise, Authoritativeness, Trustworthiness — is the true ranking signal. <strong>Structured data</strong> gives AI systems a clean, machine-readable summary of your content.</p><h3>The Opportunity</h3><p>AI search rewards depth. A 3,000-word piece that genuinely answers a question thoroughly is now more valuable than ten thin posts. Focus on being the <em>best</em> answer and the algorithm will find you.</p>`},
+  {id:3,title:'Building with WebGPU: The Future of Browser Graphics',ex:'WebGPU is finally here. This low-level graphics API unlocks real GPU computing directly in your browser.',cat:'Tech',cc:'tech',e:'⚡',a:'Alex Nova',d:'Apr 5, 2025',r:'10 min',f:true,c:`<h3>What Is WebGPU?</h3><p>WebGPU is the successor to WebGL — a modern, low-level graphics API that directly maps to native GPU APIs like Vulkan, Metal, and DirectX 12. It's also a general-purpose compute interface, enabling ML inference and simulations at near-native speed in the browser.</p><h3>Why It Matters</h3><p>The browser used to be a second-class citizen for compute-heavy apps. WebGPU changes that. Projects like Transformers.js can now run Llama-class models locally with reasonable performance.</p><h3>Getting Started</h3><p>The API is lower-level than WebGL. You work with <strong>pipelines, WGSL shaders, and explicit memory management</strong>. For most developers, entry through Three.js (which added WebGPU support) is the best starting point.</p>`},
+  {id:4,title:'The Slow Internet Movement',ex:'What if we used the internet differently? Exploring intentional browsing, RSS, and owning your digital attention.',cat:'Lifestyle',cc:'life',e:'🌿',a:'Alex Nova',d:'Mar 28, 2025',r:'5 min',c:`<h3>Faster Isn't Better</h3><p>We have more bandwidth than ever, yet feel more overwhelmed. The problem is the <strong>design of our attention</strong>. Social feeds and algorithms are engineered for engagement, not your benefit. The Slow Internet movement pushes back: deliberate, nourishing consumption over machine-optimized defaults.</p><h3>Practical Slow Internet</h3><p><strong>RSS is not dead.</strong> Subscribing to blogs via RSS puts <em>you</em> in control — no algorithm, no ads. <strong>Reading lists over streams</strong>: apps like Instapaper let you read at leisure, like a newspaper. <strong>Create more than you consume</strong> — writing a personal blog shifts you from passive receiver to active participant.</p>`},
+  {id:5,title:'Design Tokens: The Atomic Unit of Scalable Design Systems',ex:"Design tokens are the single source of truth for color, spacing, and typography. Here's why every team needs them.",cat:'Design',cc:'des',e:'🎨',a:'Alex Nova',d:'Mar 20, 2025',r:'7 min',c:`<h3>What Is a Design Token?</h3><p>A design token is a named value — <code>color.brand.primary = #00e5ff</code> — that stores a single design decision. Tokens are the primitives from which a full design system is built, and their power comes from being <strong>platform-agnostic and centrally managed</strong>.</p><h3>Token Architecture</h3><p>A mature architecture has three tiers: <strong>global tokens</strong> (raw values like <code>blue-500</code>), <strong>alias tokens</strong> (semantic names like <code>color.action.primary</code>), and <strong>component tokens</strong> (specific like <code>button.background.default</code>). Change a global token and the change propagates everywhere.</p>`},
+  {id:6,title:'Prompt Engineering Patterns That Actually Work',ex:'Beyond "be specific." Chain of thought, few-shot, role play — the patterns that unlock reliable AI outputs.',cat:'AI',cc:'ai',e:'🧠',a:'Alex Nova',d:'Mar 14, 2025',r:'9 min',c:`<h3>Why Prompting Still Matters</h3><p>As models get smarter, some claim prompting matters less. The opposite is true. The gap between a mediocre and a great prompt has <em>increased</em> with each model generation.</p><h3>Chain-of-Thought</h3><p>Adding "think step by step" forces the model to allocate more context to reasoning. For complex tasks, prefilling the response with "Let me think through this carefully:" measurably improves quality.</p><h3>XML Structure</h3><p>Modern frontier models are trained on XML-heavy data. Using <code>&lt;context&gt;</code>, <code>&lt;instructions&gt;</code>, and <code>&lt;example&gt;</code> tags creates clear boundaries the model respects more reliably than prose.</p>`},
+  {id:7,title:"Core Web Vitals in 2025: What's Changed",ex:'INP replaced FID. A no-fluff guide to what\'s actually worth optimizing for real-world ranking impact.',cat:'SEO',cc:'seo',e:'🔍',a:'Alex Nova',d:'Mar 8, 2025',r:'6 min',c:`<h3>The New Vital: INP</h3><p>Interaction to Next Paint replaced First Input Delay in 2024. Where FID only measured the delay before processing began, INP measures the full <strong>duration</strong> of every interaction — a much stricter signal. Under 200ms is "good"; over 500ms is poor.</p><h3>LCP: Still the Big One</h3><p>Largest Contentful Paint remains most correlated with business outcomes. The single biggest win: add <code>fetchpriority="high"</code> to your LCP image to prevent late waterfall discovery.</p><h3>CLS: The Silent Killer</h3><p>Cumulative Layout Shift is usually caused by images without explicit dimensions, dynamic content injection, or late-loading fonts. Fix image dimensions first — often a 5-minute change that eliminates 80% of your score.</p>`},
+  {id:8,title:'The Art of Deep Work in a Notification Economy',ex:"Cal Newport's ideas meet modern neuroscience. Building the mental infrastructure for sustained focus.",cat:'Lifestyle',cc:'life',e:'🧘',a:'Alex Nova',d:'Feb 28, 2025',r:'7 min',c:`<h3>The Fragmentation Problem</h3><p>Knowledge workers switch tasks every 3 minutes on average. After an interruption, it takes 23 minutes to return to the original task. This describes a cognitive environment hostile to the sustained thinking that produces exceptional work.</p><h3>What Neuroscience Says</h3><p>Deep focus requires achieving <strong>flow</strong> — elevated norepinephrine, gamma wave synchrony, reduced default mode network activity. This state takes ~23 minutes to enter and is immediately disrupted by significant distractions.</p><h3>Building the Infrastructure</h3><p>The solution isn't willpower — it's <strong>environmental design</strong>. Schedule deep work blocks on your calendar. Batch shallow tasks into designated windows. Use a shutdown ritual to signal the workday is complete.</p>`},
+  {id:9,title:"CSS Container Queries: The Layout Primitive We've Always Needed",ex:'Finally responsive to the container, not the viewport. How container queries change component design.',cat:'Tech',cc:'tech',e:'💻',a:'Alex Nova',d:'Feb 20, 2025',r:'8 min',c:`<h3>The Problem with Media Queries</h3><p>Media queries always had a fundamental flaw: they respond to the <strong>viewport</strong>, not the element's actual context. A sidebar card and a main content card can be the same width at the same viewport size but need completely different layouts.</p><h3>Container Queries</h3><p>Declare a containment context with <code>container-type: inline-size</code>, then write rules like <code>@container (min-width: 400px) { ... }</code>. The component adapts to its actual available space. A <code>ProductCard</code> can now be truly self-contained, looking great anywhere without external overrides.</p><h3>Browser Support</h3><p>Container queries now have 90%+ global browser support. The old ResizeObserver workaround can be deprecated. Start using them.</p>`}
+];
+
+const CATS=['All','AI','Tech','SEO','Lifestyle','Design'];
+const S={cat:'All',q:'',pg:1,likes:JSON.parse(localStorage.getItem('ni_l')||'[]'),bks:JSON.parse(localStorage.getItem('ni_b')||'[]')};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+
+// Preloader
+window.addEventListener('load',()=>setTimeout(()=>{$('#pre').classList.add('done');initAnim();animCount();},1900));
+
+// Scroll
+window.addEventListener('scroll',()=>{
+  const p=document.documentElement,sc=p.scrollTop/(p.scrollHeight-p.clientHeight);
+  $('#prog').style.transform=`scaleX(${Math.min(sc,1)})`;
+  $('#nav').classList.toggle('s',scrollY>50);
+  $('#st').classList.toggle('v',scrollY>400);
+},{ passive:true });
+
+// Scroll top
+$('#st').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+// Theme
+let dark=true;
+$('#tb').onclick=()=>{dark=!dark;document.body.classList.toggle('dark',dark);document.body.classList.toggle('light',!dark);$('#tb').textContent=dark?'☀️':'🌙'};
+
+// Hamburger
+$('#hb').onclick=()=>{const o=$('#nl').classList.toggle('o');$('#hb').classList.toggle('o',o)};
+$$('#nl a').forEach(a=>a.addEventListener('click',()=>{$('#nl').classList.remove('o');$('#hb').classList.remove('o')}));
+
+// Typing
+const words=['inspire.','challenge.','illuminate.','resonate.','endure.'];
+let wi=0,ci=0,del=false;
+const tel=$('#tt');
+function type(){const w=words[wi];del?tel.textContent=w.slice(0,--ci):tel.textContent=w.slice(0,++ci);
+if(!del&&ci===w.length){del=true;return setTimeout(type,2000)}
+if(del&&ci===0){del=false;wi=(wi+1)%words.length}
+setTimeout(type,del?60:100)}
+setTimeout(type,1000);
+
+// Counters
+function animCount(){$$('.sn').forEach(el=>{const t=+el.dataset.t;let c=0;const s=t/60;const ti=setInterval(()=>{c=Math.min(c+s,t);el.textContent=Math.floor(c);if(c>=t)clearInterval(ti)},20)})}
+
+// Scroll animations
+function initAnim(){const ob=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v');ob.unobserve(e.target)}})},{threshold:.1,rootMargin:'0px 0px -40px 0px'});$$('.fu').forEach(el=>ob.observe(el))}
+window.addEventListener('scroll',()=>$$('.fu:not(.v)').forEach(el=>{if(el.getBoundingClientRect().top<innerHeight-40)el.classList.add('v')}),{passive:true});
+
+// Filtered list
+function filtered(){return BLOGS.filter(b=>(S.cat==='All'||b.cat===S.cat)&&(!S.q||b.title.toLowerCase().includes(S.q)||b.ex.toLowerCase().includes(S.q)||b.cat.toLowerCase().includes(S.q)))}
+
+// Pills
+function renderPills(){
+  $('#pills').innerHTML=CATS.map(c=>`<button class="pill${S.cat===c?' act':''}" data-c="${c}">${c}</button>`).join('');
+  $$('.pill').forEach(p=>p.onclick=()=>{S.cat=p.dataset.c;S.pg=1;renderPills();renderBlogs()});
+}
+
+// Search
+$('#si').addEventListener('input',e=>{S.q=e.target.value.trim();S.pg=1;$('#sc').style.display=S.q?'block':'none';renderBlogs()});
+$('#sc').onclick=()=>{$('#si').value='';S.q='';$('#sc').style.display='none';renderBlogs()};
+
+// Cards
+function catStyle(cc){const m={ai:['rgba(0,229,255,.15)','#00e5ff'],tech:['rgba(68,136,255,.15)','#4488ff'],seo:['rgba(180,79,255,.15)','#b44fff'],life:['rgba(255,77,179,.15)','#ff4db3'],des:['rgba(255,200,80,.15)','#ffc850']};return m[cc]||['rgba(255,255,255,.1)','#8a9bc4']}
+
+function mkCard(b,i){
+  const [bg,col]=catStyle(b.cc),lk=S.likes.includes(b.id),bk=S.bks.includes(b.id);
+  const d=document.createElement('article');
+  d.className='bc';d.style.animationDelay=i*70+'ms';
+  d.innerHTML=`<div class="ciw">
+    <div class="ci" role="img">${b.e}</div>
+    <span class="ccat" style="background:${bg};color:${col}">${b.cat}</span>
+    <div class="cac">
+      <button class="cab${lk?' lk':''}" data-id="${b.id}" title="Like">${lk?'❤️':'🤍'}</button>
+      <button class="cab${bk?' bk':''}" data-id="${b.id}" title="Bookmark">${bk?'🔖':'🔗'}</button>
+    </div>
+  </div>
+  <div class="cbo">
+    <h3 class="ct">${b.title}</h3>
+    <p class="ce">${b.ex}</p>
+    <div class="cf"><span class="cm">${b.d} · ${b.r}</span><span class="cr">Read More →</span></div>
+  </div>`;
+  d.addEventListener('click',e=>{if(e.target.closest('.cab'))return;openModal(b)});
+  const [lb,bb]=d.querySelectorAll('.cab');
+  lb.onclick=e=>{e.stopPropagation();const i=S.likes.indexOf(b.id);i===-1?S.likes.push(b.id):S.likes.splice(i,1);save('ni_l',S.likes);lb.innerHTML=S.likes.includes(b.id)?'❤️':'🤍';lb.classList.toggle('lk',S.likes.includes(b.id));lb.style.animation='lp .3s ease';setTimeout(()=>lb.style.animation='',300)};
+  bb.onclick=e=>{e.stopPropagation();const i=S.bks.indexOf(b.id);i===-1?S.bks.push(b.id):S.bks.splice(i,1);save('ni_b',S.bks);bb.innerHTML=S.bks.includes(b.id)?'🔖':'🔗';bb.classList.toggle('bk',S.bks.includes(b.id))};
+  return d;
+}
+
+function renderBlogs(){
+  const bg=$('#bg'),list=filtered(),vis=list.slice(0,S.pg*6);
+  bg.innerHTML='';
+  $('#nr').style.display=list.length?'none':'block';
+  $('#lm').parentElement.style.display=vis.length<list.length?'block':'none';
+  vis.forEach((b,i)=>{const c=mkCard(b,i);bg.appendChild(c);setTimeout(()=>c.classList.add('v'),50+i*60)});
+}
+
+$('#lm').onclick=()=>{S.pg++;renderBlogs()};
+
+// Featured
+function renderFeatured(){
+  const feat=BLOGS.filter(b=>b.f).slice(0,3);
+  const fg=$('#fg');
+  feat.forEach((b,i)=>{
+    const [,col]=catStyle(b.cc);
+    const d=document.createElement('article');
+    d.className=`fc fu${b.lg?' lg':''}`;
+    d.innerHTML=`${i===0?'<span class="flabel">Featured</span>':''}
+    <div class="fi">${b.e}</div>
+    <div class="fb"><div class="fcat" style="color:${col}">${b.cat}</div><h3 class="ft">${b.title}</h3><div class="fm">${b.d} · ${b.r}</div></div>`;
+    d.onclick=()=>openModal(b);
+    fg.appendChild(d);
+  });
+}
+
+// Modal
+function openModal(b){
+  const [bg,col]=catStyle(b.cc);
+  $('#mb').innerHTML=`<div class="mhi">${b.e}</div>
+  <div class="mbi">
+    <span class="mcat" style="background:${bg};color:${col}">${b.cat}</span>
+    <h1 class="mt">${b.title}</h1>
+    <div class="mmb"><div class="mac"><div class="mad">AN</div><span>${b.a}</span></div><span>📅 ${b.d}</span><span>⏱ ${b.r}</span></div>
+    <div class="mcb">${b.c}</div>
+    <div class="mas">
+      <button class="sb" onclick="cpLink(${b.id})">🔗 Copy Link</button>
+      <button class="sb" onclick="twShare(${b.id})">𝕏 Share</button>
+    </div>
+  </div>`;
+  $('#modal').classList.add('o');document.body.style.overflow='hidden';$('#mc').scrollTop=0;
+}
+function closeModal(){$('#modal').classList.remove('o');document.body.style.overflow=''}
+$('#mx').onclick=closeModal;$('#mbk').onclick=closeModal;
+document.addEventListener('keydown',e=>e.key==='Escape'&&closeModal());
+
+// Share
+window.cpLink=id=>{navigator.clipboard.writeText(location.href+'#blog-'+id).then(()=>toast('Link copied! 🔗')).catch(()=>toast('Copy from address bar'))};
+window.twShare=id=>{const b=BLOGS.find(x=>x.id===id);window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(b.title+' — via NeonInk')}`)};
+
+function toast(msg){let t=document.getElementById('toast');
+if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:76px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--surface);border:1px solid var(--border);color:var(--t1);padding:10px 22px;border-radius:99px;font-size:.86rem;z-index:9999;opacity:0;transition:.3s;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.4)';document.body.appendChild(t)}
+t.textContent=msg;t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';
+setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(16px)'},2500)}
+
+// Contact
+$('#cform').addEventListener('submit',function(e){e.preventDefault();
+const n=$('#cn'),em=$('#ce'),m=$('#cm');let ok=true;
+const v=(el,id,cond,msg)=>{$('#'+id).textContent=cond?'':(ok=false,msg);el.classList.toggle('err',!cond)};
+v(n,'ne',n.value.trim().length>=2,'Enter your name');
+v(em,'ee',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value),'Enter a valid email');
+v(m,'me',m.value.trim().length>=10,'Message too short (min 10 chars)');
+if(!ok)return;
+const b=$('#fs');b.disabled=true;$('#ft').textContent='Sending…';
+setTimeout(()=>{b.disabled=false;$('#ft').textContent='Send Message';this.reset();$('#fsuc').style.display='block';setTimeout(()=>$('#fsuc').style.display='none',5000)},1500)});
+
+// Newsletter
+$('#nb').onclick=()=>{const i=$('#ne2'),m=$('#nm');
+if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.value)){m.style.color='';m.textContent='✅ Subscribed!';i.value=''}
+else{m.style.color='var(--pink)';m.textContent='⚠️ Invalid email'}
+setTimeout(()=>m.textContent='',3500)};
+$('#ne2').onkeydown=e=>e.key==='Enter'&&$('#nb').click();
+
+// Smooth scroll
+$$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}}));
+
+// Footer year
+$('#yr').textContent=new Date().getFullYear();
+
+// Init
+renderPills();renderFeatured();
+setTimeout(()=>{renderBlogs()},1950);
+</script>
+</body>
+</html>
